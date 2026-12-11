@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gọi người lạ</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #1a1020; color: #fff; min-height: 100vh; display: flex; justify-content: center; }
+  .wrap { width: 100%; max-width: 520px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { margin: 0; font-size: 24px; color: #ff5c8a; text-align: center; }
+  .card { background: #2a1a33; border-radius: 16px; padding: 16px; }
+  input { width: 100%; padding: 12px; border-radius: 10px; border: none; margin-bottom: 10px; font-size: 15px; }
+  label { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 10px; }
+  label input { width: auto; margin: 0; }
+  button { border: none; border-radius: 999px; padding: 12px 18px; font-size: 15px; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .4; cursor: default; }
+  .primary { background: #ff5c8a; color: #fff; width: 100%; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .heart { background: #ff5c8a; color: #fff; }
+  .heart.on { background: #fff; color: #ff5c8a; }
+  .gray { background: #4a3a55; color: #fff; }
+  .red { background: #d33; color: #fff; }
+  .status { text-align: center; font-size: 15px; min-height: 22px; }
+  .videos { position: relative; background: #000; border-radius: 16px; overflow: hidden; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; }
+  #remote { width: 100%; height: 100%; object-fit: cover; }
+  #local { position: absolute; right: 10px; bottom: 10px; width: 28%; border-radius: 10px; border: 2px solid #fff; }
+  .avatar { position: absolute; font-size: 80px; }
+  .timer { position: absolute; top: 10px; left: 12px; background: #0008; padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+  #chatLog { height: 120px; overflow-y: auto; font-size: 14px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .me { align-self: flex-end; background: #ff5c8a; padding: 6px 10px; border-radius: 12px; }
+  .them { align-self: flex-start; background: #4a3a55; padding: 6px 10px; border-radius: 12px; }
+  .sys { align-self: center; color: #bbb; font-size: 12px; }
+  .chatRow { display: flex; gap: 8px; }
+  .chatRow input { margin: 0; }
+  .hidden { display: none !important; }
+  select { width: 100%; padding: 11px; border-radius: 10px; border: none; font-size: 15px; margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  h3 { margin: 6px 0 10px; font-size: 15px; color: #ffb3c9; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chips label { background: #4a3a55; padding: 8px 12px; border-radius: 999px; margin: 0; cursor: pointer; }
+  .chips label:has(input:checked) { background: #ff5c8a; }
+  .small { font-size: 12px; color: #bbb; margin: -4px 0 10px; }
+  .locBtn { background: #4a3a55; color: #fff; width: 100%; margin-bottom: 6px; }
+  .who { text-align: center; font-size: 14px; color: #ffb3c9; min-height: 18px; }
+  .match { background: linear-gradient(135deg,#ff5c8a,#ff9a5c); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💗 Gọi người lạ</h1>
+
+  <div id="setup" class="card">
+    <h3>Về bạn</h3>
+    <input id="name" placeholder="Tên hiển thị (vd: Hiếu)" maxlength="30">
+    <input id="contact" placeholder="Liên lạc khi tim nhau (Zalo/FB/SĐT)" maxlength="100">
+    <div class="grid">
+      <input id="age" type="number" min="18" max="99" placeholder="Tuổi">
+      <select id="gender">
+        <option value="">Giới tính</option><option value="nam">Nam</option><option value="nu">Nữ</option><option value="khac">Khác</option>
+      </select>
+      <select id="region">
+        <option value="">Vùng miền</option><option value="bac">Miền Bắc</option><option value="trung">Miền Trung</option><option value="nam">Miền Nam</option>
+      </select>
+    </div>
+    <button class="locBtn" id="locBtn" type="button">📍 Dùng vị trí của tôi (để lọc theo khoảng cách)</button>
+    <div class="small" id="locInfo">Chưa chia sẻ vị trí. Người khác chỉ thấy khoảng cách, không thấy vị trí chính xác.</div>
+
+    <h3>Muốn gặp</h3>
+    <div class="chips" id="fGenders">
+      <label><input type="checkbox" value="nam" hidden> Nam</label>
+      <label><input type="checkbox" value="nu" hidden> Nữ</label>
+      <label><input type="checkbox" value="khac" hidden> Khác</label>
+    </div>
+    <div class="small">Không chọn giới tính nào = ai cũng được</div>
+    <div class="grid2">
+      <input id="ageMin" type="number" min="18" max="99" placeholder="Tuổi từ (18)">
+      <input id="ageMax" type="number" min="18" max="99" placeholder="đến (99)">
+    </div>
+    <div class="chips" id="fRegions">
+      <label><input type="checkbox" value="bac" hidden> Miền Bắc</label>
+      <label><input type="checkbox" value="trung" hidden> Miền Trung</label>
+      <label><input type="checkbox" value="nam" hidden> Miền Nam</label>
+    </div>
+    <div class="small">Không chọn miền nào = mọi miền</div>
+    <select id="maxKm" disabled>
+      <option value="0">Khoảng cách: không giới hạn</option>
+      <option value="10">Trong vòng 10 km</option>
+      <option value="30">Trong vòng 30 km</option>
+      <option value="100">Trong vòng 100 km</option>
+      <option value="300">Trong vòng 300 km</option>
+    </select>
+    <label><input type="checkbox" id="useVideo"> Bật camera (mặc định chỉ gọi thoại)</label>
+    <button class="primary" id="startBtn">Bắt đầu gọi</button>
+  </div>
+
+  <div id="callArea" class="hidden">
+    <div class="status" id="status"></div>
+    <div class="who" id="who"></div>
+    <div class="videos">
+      <div class="avatar" id="avatar">🎧</div>
+      <video id="remote" autoplay playsinline></video>
+      <video id="local" autoplay playsinline muted class="hidden"></video>
+      <div class="timer hidden" id="timer">00:00</div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="gray" id="muteBtn">🎤 Tắt mic</button>
+      <button class="heart" id="likeBtn" disabled>❤️ Tim</button>
+      <button class="gray" id="nextBtn">⏭ Người khác</button>
+      <button class="red" id="stopBtn">✖ Dừng</button>
+    </div>
+    <div id="matchBox" class="card match hidden" style="margin-top:12px"></div>
+    <div class="card" style="margin-top:12px">
+      <div id="chatLog"></div>
+      <div class="chatRow">
+        <input id="chatInput" placeholder="Nhắn tin..." disabled>
+        <button class="primary" style="width:auto" id="sendBtn" disabled>Gửi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const socket = io();
+let ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+fetch('/ice-config').then(r => r.json()).then(c => { ICE = c; }).catch(() => {});
+let curInfo = {};
+let localStream = null, pc = null, timerId = null, liked = false, myLoc = null;
+const G = { nam: 'Nam', nu: 'Nữ', khac: 'Khác' };
+const R = { bac: 'Miền Bắc', trung: 'Miền Trung', nam: 'Miền Nam' };
+const checked = (id) => [...document.querySelectorAll('#' + id + ' input:checked')].map(i => i.value);
+
+function useLocation(loc) {
+  myLoc = loc; $('maxKm').disabled = false;
+  $('locInfo').textContent = '✅ Đã lấy vị trí. Có thể lọc theo khoảng cách.';
+}
+$('locBtn').onclick = () => {
+  if (!navigator.geolocation) { $('locInfo').textContent = 'Trình duyệt không hỗ trợ vị trí.'; return; }
+  $('locInfo').textContent = 'Đang lấy vị trí...';
+  navigator.geolocation.getCurrentPosition(
+    (p) => useLocation({ lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2) }), // làm tròn ~1 km
+    () => { $('locInfo').textContent = 'Không lấy được vị trí (bạn đã từ chối?).'; },
+    { timeout: 10000 });
+};
+
+// nhớ thông tin đã nhập
+const saved = JSON.parse(localStorage.getItem('profile') || 'null');
+if (saved) {
+  ['name', 'contact', 'age', 'gender', 'region'].forEach(k => { if (saved[k] != null) $(k).value = saved[k]; });
+  const f = saved.filter || {};
+  if (f.ageMin) $('ageMin').value = f.ageMin;
+  if (f.ageMax) $('ageMax').value = f.ageMax;
+  document.querySelectorAll('#fGenders input').forEach(i => i.checked = (f.genders || []).includes(i.value));
+  document.querySelectorAll('#fRegions input').forEach(i => i.checked = (f.regions || []).includes(i.value));
+  if (saved.loc) { useLocation(saved.loc); $('maxKm').value = String(f.maxKm || 0); }
+}
+
+function describe(p) {
+  const parts = [G[p.gender], p.age ? p.age + ' tuổi' : null, R[p.region], p.km != null ? 'cách ' + p.km + ' km' : null];
+  return parts.filter(Boolean).join(' · ');
+}
+
+function status(t) { $('status').textContent = t; }
+function log(text, cls) {
+  const d = document.createElement('div'); d.className = cls; d.textContent = text;
+  $('chatLog').appendChild(d); $('chatLog').scrollTop = 1e9;
+}
+function setConnected(on) {
+  $('likeBtn').disabled = !on; $('chatInput').disabled = !on; $('sendBtn').disabled = !on;
+}
+function startTimer() {
+  const t0 = Date.now(); $('timer').classList.remove('hidden');
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('timer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }, 1000);
+}
+function closePeer() {
+  if (pc) { pc.close(); pc = null; }
+  $('remote').srcObject = null;
+  $('who').textContent = '';
+  clearInterval(timerId); $('timer').classList.add('hidden');
+  liked = false; $('likeBtn').classList.remove('on'); $('likeBtn').textContent = '❤️ Tim';
+  $('matchBox').classList.add('hidden');
+  $('avatar').classList.remove('hidden');
+  setConnected(false);
+}
+
+function createPeer(initiator) {
+  closePeer();
+  pc = new RTCPeerConnection(ICE);
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  pc.onicecandidate = (e) => { if (e.candidate) socket.emit('signal', { candidate: e.candidate }); };
+  pc.ontrack = (e) => {
+    $('remote').srcObject = e.streams[0];
+    if (e.track.kind === 'video') $('avatar').classList.add('hidden');
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc && pc.connectionState === 'connected') { status('Đang gọi với người lạ'); $('who').textContent = describe(curInfo); startTimer(); setConnected(true); }
+    if (pc && pc.connectionState === 'failed') status('Không kết nối được (mạng chặn). Bấm "Người khác" để thử lại.');
+  };
+  if (initiator) {
+    pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => socket.emit('signal', { sdp: pc.localDescription }));
+  }
+}
+
+socket.on('waiting', () => { closePeer(); status('Đang tìm người phù hợp với bộ lọc của bạn...'); });
+socket.on('matched', ({ initiator, info }) => {
+  curInfo = info; $('chatLog').innerHTML = '';
+  status('Đã ghép với ' + info.name + ', đang kết nối...');
+  log('Bạn đang nói chuyện với ' + info.name + ' (' + describe(info) + ')', 'sys');
+  createPeer(initiator);
+});
+socket.on('signal', async (data) => {
+  if (!pc) return;
+  if (data.sdp) {
+    await pc.setRemoteDescription(data.sdp);
+    if (data.sdp.type === 'offer') {
+      await pc.setLocalDescription(await pc.createAnswer());
+      socket.emit('signal', { sdp: pc.localDescription });
+    }
+  } else if (data.candidate) {
+    try { await pc.addIceCandidate(data.candidate); } catch (e) {}
+  }
+});
+socket.on('partner-left', () => {
+  closePeer(); log('Người kia đã rời đi', 'sys');
+  status('Người kia đã rời đi. Đang tìm người mới...');
+  socket.emit('next');
+});
+socket.on('chat', (t) => log(t, 'them'));
+socket.on('partner-liked', () => log('Người kia đã tim bạn ❤️', 'sys'));
+socket.on('mutual', ({ name, contact }) => {
+  const box = $('matchBox');
+  box.innerHTML = '<b>🎉 Hai bạn đã tim nhau!</b><br>' + '';
+  box.appendChild(document.createTextNode(name + (contact ? ' — liên lạc: ' + contact : ' (chưa để lại liên lạc)')));
+  box.classList.remove('hidden');
+});
+
+$('startBtn').onclick = async () => {
+  const profile = {
+    name: $('name').value.trim(), contact: $('contact').value.trim(),
+    age: parseInt($('age').value, 10), gender: $('gender').value, region: $('region').value,
+    loc: myLoc,
+    filter: {
+      genders: checked('fGenders'), regions: checked('fRegions'),
+      ageMin: parseInt($('ageMin').value, 10) || 18, ageMax: parseInt($('ageMax').value, 10) || 99,
+      maxKm: myLoc ? parseInt($('maxKm').value, 10) : 0,
+    },
+  };
+  if (!(profile.age >= 18 && profile.age <= 99)) { alert('Nhập tuổi của bạn (từ 18 trở lên).'); return; }
+  if (!profile.gender || !profile.region) { alert('Chọn giới tính và vùng miền của bạn.'); return; }
+  localStorage.setItem('profile', JSON.stringify(profile));
+  const video = $('useVideo').checked;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+  } catch (e) {
+    alert('Cần cho phép truy cập micro' + (video ? '/camera' : '') + ' để gọi.'); return;
+  }
+  if (video) { $('local').srcObject = localStream; $('local').classList.remove('hidden'); }
+  $('setup').classList.add('hidden'); $('callArea').classList.remove('hidden');
+  socket.emit('find', profile);
+};
+$('nextBtn').onclick = () => { closePeer(); $('chatLog').innerHTML = ''; socket.emit('next'); };
+$('stopBtn').onclick = () => {
+  closePeer(); socket.emit('stop');
+  localStream.getTracks().forEach(t => t.stop()); localStream = null;
+  $('local').classList.add('hidden');
+  $('callArea').classList.add('hidden'); $('setup').classList.remove('hidden');
+};
+$('muteBtn').onclick = () => {
+  const track = localStream.getAudioTracks()[0];
+  track.enabled = !track.enabled;
+  $('muteBtn').textContent = track.enabled ? '🎤 Tắt mic' : '🔇 Bật mic';
+};
+$('likeBtn').onclick = () => {
+  if (liked) return;
+  liked = true; $('likeBtn').classList.add('on'); $('likeBtn').textContent = '❤️ Đã tim';
+  log('Bạn đã tim người này', 'sys');
+  socket.emit('like');
+};
+function send() {
+  const t = $('chatInput').value.trim(); if (!t) return;
+  socket.emit('chat', t); log(t, 'me'); $('chatInput').value = '';
+}
+$('sendBtn').onclick = send;
+$('chatInput').onkeydown = (e) => { if (e.key === 'Enter') send(); };
+</script>
+</body>
+</html>
