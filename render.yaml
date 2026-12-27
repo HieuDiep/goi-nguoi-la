@@ -6,6 +6,8 @@ services:
     buildCommand: npm install
     startCommand: npm start
     envVars:
+      - key: DATABASE_URL
+        sync: false
       - key: TURN_URLS
         sync: false
       - key: TURN_USERNAME
